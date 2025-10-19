@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👻 Halloween Human Bingo 🎃</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Roboto&display=swap" rel="stylesheet">
+    <style>
+        /* CSS starts here */
+        /* Basic Reset and Fonts */
+        body {
+            background-color: #1a1a1a;
+            color: #ff9900;
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Keep this on the body to lock the background and emojis */
+            height: 100vh; /* Full viewport height */
+            position: relative;
+        }
+
+        .container {
+            /* Container for title, grid, and input */
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            height: 100%; /* Take full height of the body */
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .title {
+            font-family: 'Creepster', cursive;
+            font-size: 3.5rem;
+            color: #9933ff;
+            text-align: center;
+            padding: 15px 0 10px 0; /* Padding for header area */
+            margin: 0;
+            text-shadow: 2px 2px 5px #000000;
+            flex-shrink: 0; /* Don't shrink the title */
+        }
+
+        /* --- Scrollable Content Area --- */
+        #mainContent {
+            /* This is the new scrollable area that holds the grid */
+            flex-grow: 1; /* Take up all available vertical space */
+            overflow-y: auto; /* Enable vertical scrolling */
+            padding: 0 20px; /* Side padding */
+            -ms-overflow-style: none; /* IE and Edge */
+            scrollbar-width: none; /* Firefox */
+        }
+
+        /* Hide scrollbar for cleaner look (optional, but good for smartboards) */
+        #mainContent::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* Bingo Grid Styling */
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            background-color: #333333;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px; /* Space before input */
+        }
+
+        .bingo-cell {
+            background-color: #000000;
+            border: 3px solid #ff9900;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .question {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: #ffdb80;
+        }
+
+        .name-list {
+            font-size: 1.1rem;
+            color: #ffffff;
+            white-space: pre-wrap; 
+            min-height: 20px;
+        }
+
+        /* Input Area Styling */
+        .input-area {
+            display: flex;
+            justify-content: center;
+            background-color: #1a1a1a;
+            padding: 15px 20px;
+            border-top: 2px solid #333333;
+            flex-shrink: 0; /* Don't shrink the input area */
+        }
+
+        .name-input {
+            width: 60%;
+            padding: 15px;
+            font-size: 1.5rem;
+            border: 3px solid #9933ff;
+            border-radius: 8px 0 0 8px;
+            outline: none;
+            background-color: #ffffff;
+            color: #1a1a1a;
+        }
+
+        .submit-btn {
+            padding: 15px 25px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background-color: #9933ff;
+            color: white;
+            border: none;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+        }
+
+        /* Footer Styling */
+        .footer {
+            background-color: #000000;
+            color: #ff9900;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 1rem;
+            border-top: 3px solid #9933ff;
+            z-index: 20;
+            flex-shrink: 0; /* Don't shrink the footer */
+        }
+
+        /* Floating Emojis Decoration */
+        .emoji-container {
+            position: fixed; /* Changed to fixed to stay put while content scrolls */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 3rem;
+            animation: floatAndRotate 20s linear infinite; 
+            opacity: 0.5;
+            text-shadow: 1px 1px 3px #000000;
+        }
+
+        @keyframes floatAndRotate {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+        /* CSS ends here */
+    </style>
+</head>
+<body>
+
+    <audio id="successSound" src="success.mp3" preload="auto"></audio>
+
+    <div class="emoji-container">
+        </div>
+
+    <div class="container">
+        <h1 class="title">👻 Halloween Human Bingo 🎃</h1>
+
+        <div id="mainContent">
+            <div class="bingo-grid" id="bingoGrid">
+                </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="nameInput" placeholder="Tap a square, then type the student's name..." class="name-input">
+            <button id="submitBtn" class="submit-btn">Add Name</button>
+        </div>
+
+        <div class="footer">
+            🎃🧙 Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved 🧙🎃
+        </div>
+    </div>
+
+    <script>
+        // JavaScript starts here
+        const bingoItems = [
+            "...likes the colour black.",
+            "...has watched a scary movie.",
+            "...can draw a pumpkin.",
+            "...likes ghosts.",
+            "...is afraid of spiders.",
+            "...likes sweets or chocolate.",
+            "...likes the smell of candles.",
+            "...knows a Halloween monster.",
+            "...thinks bats are cute.",
+            "...has read a scary story in English.",
+            "...has made a paper decoration.",
+            "...knows three scary adjectives."
+        ];
+
+        const grid = document.getElementById('bingoGrid');
+        const nameInput = document.getElementById('nameInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const sound = document.getElementById('successSound');
+        let currentCell = null; 
+
+        // 1. Generate the Bingo Grid
+        function generateGrid() {
+            bingoItems.forEach((item, index) => {
+                const cell = document.createElement('div');
+                cell.classList.add('bingo-cell');
+                cell.dataset.index = index; 
+
+                const question = document.createElement('div');
+                question.classList.add('question');
+                question.textContent = `Find Someone Who ${item}`;
+
+                const nameList = document.createElement('div');
+                nameList.classList.add('name-list');
+                nameList.innerHTML = ''; 
+
+                cell.appendChild(question);
+                cell.appendChild(nameList);
+                grid.appendChild(cell);
+
+                cell.addEventListener('click', () => selectCell(cell));
+            });
+        }
+
+        // 2. Handle Cell Selection
+        function selectCell(cell) {
+            // Deselect previous cell
+            if (currentCell) {
+                currentCell.style.borderColor = '#ff9900';
+                currentCell.style.backgroundColor = '#000000';
+            }
+            
+            // Select new cell
+            currentCell = cell;
+            currentCell.style.borderColor = '#ffffff'; 
+            currentCell.style.backgroundColor = '#110022'; 
+            
+            // Automatically scroll the selected cell into view
+            currentCell.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            nameInput.focus();
+        }
+
+        // 3. Handle Name Submission (Enter Key or Button Click)
+        function submitName() {
+            const name = nameInput.value.trim();
+
+            if (!currentCell) {
+                alert("Please tap on the Bingo square you want to fill first!");
+                return;
+            }
+
+            if (name) {
+                const nameListElement = currentCell.querySelector('.name-list');
+                
+                // Check if name is already there (case-insensitive)
+                const existingNames = nameListElement.innerHTML.split('<br>').map(n => n.trim().toLowerCase());
+                if (existingNames.includes(name.toLowerCase())) {
+                    alert(`${name} is already listed for this item!`);
+                    nameInput.value = '';
+                    nameInput.focus();
+                    return;
+                }
+                
+                // Append the new name on a new line
+                if (nameListElement.innerHTML.trim() === '') {
+                    nameListElement.innerHTML = name;
+                } else {
+                    nameListElement.innerHTML += `<br>${name}`;
+                }
+                
+                // Play success sound
+                sound.currentTime = 0; 
+                const playPromise = sound.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(error => {
+                        console.log('Sound play blocked:', error);
+                    });
+                }
+
+                // Clear input and refocus
+                nameInput.value = '';
+                nameInput.focus();
+                
+                // Re-highlight the cell and scroll it back into view
+                selectCell(currentCell); 
+            } else {
+                nameInput.focus(); 
+            }
+        }
+
+        // Event listeners for submission
+        submitBtn.addEventListener('click', submitName);
+        nameInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                submitName();
+            }
+        });
+
+        // 4. Floating Emojis Decoration
+        function createFloatingEmojis() {
+            const emojis = ['👻', '🎃', '🕷️', '🦇', '🌕', '🕸️', '💀', '🕯️'];
+            const container = document.querySelector('.emoji-container');
+            const count = 15; 
+
+            for (let i = 0; i < count; i++) {
+                const emoji = document.createElement('div');
+                emoji.classList.add('floating-emoji');
+                emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                emoji.style.left = `${Math.random() * 100}%`;
+                emoji.style.top = `${Math.random() * 100}%`;
+                emoji.style.animationDuration = `${10 + Math.random() * 15}s`; 
+                emoji.style.animationDelay = `-${Math.random() * 25}s`; 
+
+                container.appendChild(emoji);
+            }
+        }
+
+        // Initialize everything
+        generateGrid();
+        createFloatingEmojis();
+        // JavaScript ends here
+    </script>
+
+</body>
+</html>
